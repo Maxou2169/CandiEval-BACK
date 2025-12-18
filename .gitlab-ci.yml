@@ -21,4 +21,4 @@
 #     - scp -o StrictHostKeyChecking=no -i $CI_SSH_KEY target/*.war gitlabci@$TOMCAT_URL:$TOMCAT_DEPLOY_PATH
 #     - scp -o StrictHostKeyChecking=no -i $CI_SSH_KEY -r src/main/webapp/* gitlabci@$NGINX_URL:$NGINX_STATIC_PATH
     
-TODO: Ajouter les var's dans config , changer la version maven
+# TODO: Ajouter les var's dans config , changer la version maven
