@@ -1,0 +1,24 @@
+# image: maven:3-eclipse-temurin-21-alpine
+
+# stages:
+#   - deploy
+
+# deploy:
+#   stage: deploy
+#   only:
+#     - main
+
+#   before_script:
+#     - chmod +x ci/setup-mvn-proxy.sh
+#     - ./ci/setup-mvn-proxy.sh
+
+#     - chmod 400 $CI_SSH_KEY
+#     - apk update && apk add openssl openssh-client
+
+#   script:
+#     - cd $PROJECT_TP_DIR
+#     - mvn clean package
+#     - scp -o StrictHostKeyChecking=no -i $CI_SSH_KEY target/*.war gitlabci@$TOMCAT_URL:$TOMCAT_DEPLOY_PATH
+#     - scp -o StrictHostKeyChecking=no -i $CI_SSH_KEY -r src/main/webapp/* gitlabci@$NGINX_URL:$NGINX_STATIC_PATH
+    
+# TODO: Ajouter les var's dans config , changer la version maven
