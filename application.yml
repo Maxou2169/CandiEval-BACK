@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: gestion-candidatures
+
+  profiles:
+    active: prod
+
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: create-drop  # Recrée le schéma à chaque démarrage
+    properties:
+      hibernate:
+        format_sql: true
+
+# Configuration JWT
+app:
+  jwt:
+    secret: "MonSuperSecretJWTQuiFait256BitsMinimumPourEtreSecurise123456789"
+    expiration: 86400000  # 24h en millisecondes
+    refresh-expiration: 604800000  # 7 jours
+
+# Swagger
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
