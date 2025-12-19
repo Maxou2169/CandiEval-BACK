@@ -22,7 +22,7 @@ public class AuthResponse {
     private String type = "Bearer";
 
     @Schema(description = "ID de l'utilisateur", example = "1")
-    private Long userId;
+    private Integer userId;
 
     @Schema(description = "Email", example = "admin@lyon1.fr")
     private String email;
