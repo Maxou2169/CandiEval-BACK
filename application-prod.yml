@@ -2,7 +2,7 @@ spring:
   datasource:
     url: jdbc:postgresql://192.168.74.154:5432/candievaltest
     driver-class-name: org.postgresql.Driver
-    username: admin
+    username: postgres
     password: admin
 
   jpa:
