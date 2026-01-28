@@ -1,24 +1,24 @@
 package tiw.candidatures.services.impl;
 
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import tiw.candidatures.models.SessionEvaluation;
 import tiw.candidatures.models.Utilisateur;
 import tiw.candidatures.repositories.SessionEvaluationRepository;
 import tiw.candidatures.repositories.UtilisateurRepository;
 import tiw.candidatures.services.SessionEvaluationService;
+import tiw.candidatures.services.SessionEvaluateurService;
 
 @Service
 public class SessionEvaluationServiceImp implements SessionEvaluationService {
 
     private final UtilisateurRepository utilisateurRepository;
     private final SessionEvaluationRepository sessionEvaluationRepository;
+    private final SessionEvaluateurService sessionEvaluateurService;
 
-    public SessionEvaluationServiceImp(UtilisateurRepository utilisateurRepository, SessionEvaluationRepository sessionEvaluationRepository) {
+    public SessionEvaluationServiceImp(UtilisateurRepository utilisateurRepository, SessionEvaluationRepository sessionEvaluationRepository, SessionEvaluateurService sessionEvaluateurService) {
         this.utilisateurRepository = utilisateurRepository;
         this.sessionEvaluationRepository = sessionEvaluationRepository;
+        this.sessionEvaluateurService = sessionEvaluateurService;
     }
 
     public SessionEvaluation createSession(SessionEvaluation session, Integer idResponsable) {
@@ -31,7 +31,11 @@ public class SessionEvaluationServiceImp implements SessionEvaluationService {
         }
 
         session.setResponsable(responsable);
-        return sessionEvaluationRepository.save(session);
+        SessionEvaluation savedSession = sessionEvaluationRepository.save(session);
+
+        sessionEvaluateurService.addEvaluateurToSession(savedSession.getId(), idResponsable);
+
+        return savedSession;
     }
 
 

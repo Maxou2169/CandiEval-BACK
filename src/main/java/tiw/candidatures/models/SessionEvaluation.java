@@ -56,8 +56,8 @@ public class SessionEvaluation {
     @ManyToMany
     @JoinTable(
             name = "session_evaluateur",
-            joinColumns = @JoinColumn(name = "session"),
-            inverseJoinColumns = @JoinColumn(name = "user")
+            joinColumns = @JoinColumn(name = "session_id"),
+            inverseJoinColumns = @JoinColumn(name = "user_id")
     )
     private Set<Utilisateur> evaluateurs;
 }
