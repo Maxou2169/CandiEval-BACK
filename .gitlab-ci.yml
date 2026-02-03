@@ -7,6 +7,10 @@ variables:
     -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=WARN
     -Dorg.slf4j.simpleLogger.showDateTime=true
     -Djava.awt.headless=true
+    -Dhttp.proxyHost=proxy.univ-lyon1.fr
+    -Dhttp.proxyPort=3128
+    -Dhttps.proxyHost=proxy.univ-lyon1.fr
+    -Dhttps.proxyPort=3128
 
 cache:
   paths:
