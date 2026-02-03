@@ -1,16 +1,14 @@
 image: maven:3.9.9-eclipse-temurin-21
 
 variables:
-  MAVEN_OPTS: >-
-    -Dhttps.protocols=TLSv1.2
-    -Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository
-    -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=WARN
-    -Dorg.slf4j.simpleLogger.showDateTime=true
-    -Djava.awt.headless=true
-    -Dhttp.proxyHost=proxy.univ-lyon1.fr
-    -Dhttp.proxyPort=3128
-    -Dhttps.proxyHost=proxy.univ-lyon1.fr
-    -Dhttps.proxyPort=3128
+  MAVEN_OPTS: "-Dhttps.protocols=TLSv1.2 -Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=WARN -Dorg.slf4j.simpleLogger.showDateTime=true -Djava.awt.headless=true"
+  MAVEN_CLI_OPTS: "--batch-mode --errors --fail-at-end --show-version -DinstallAtEnd=true -DdeployAtEnd=true -s $CI_PROJECT_DIR/ci_settings.xml"
+  # Configuration Proxy Lyon 1
+  HTTP_PROXY: "http://proxy.univ-lyon1.fr:3128"
+  http_proxy: "http://proxy.univ-lyon1.fr:3128"
+  HTTPS_PROXY: "http://proxy.univ-lyon1.fr:3128"
+  https_proxy: "http://proxy.univ-lyon1.fr:3128"
+  NO_PROXY: "localhost,127.0.0.1,forge.univ-lyon1.fr,docker"
 
 cache:
   paths:
@@ -20,10 +18,12 @@ stages:
   - build
   - test
 
+# Étape de construction : Compile le code et créé le JAR
 build:
   stage: build
   script:
-    - mvn clean package -DskipTests
+    # Utilisation de MAVEN_CLI_OPTS pour inclure le fichier settings.xml
+    - mvn $MAVEN_CLI_OPTS clean package -DskipTests
   artifacts:
     paths:
       - target/*.jar
@@ -33,7 +33,7 @@ build:
 test:
   stage: test
   script:
-    - mvn test
+    - mvn $MAVEN_CLI_OPTS test
   artifacts:
     when: always
     reports:
