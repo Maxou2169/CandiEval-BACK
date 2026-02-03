@@ -1,6 +1,8 @@
 package tiw.candidatures.services.impl;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 import tiw.candidatures.models.SessionEvaluation;
 import tiw.candidatures.models.Utilisateur;
 import tiw.candidatures.repositories.SessionEvaluationRepository;
@@ -27,7 +29,10 @@ public class SessionEvaluationServiceImp implements SessionEvaluationService {
                 .orElseThrow(() -> new RuntimeException("Utilisateur introuvable"));
 
         if (sessionEvaluationRepository.existsByAnnee(session.getAnnee())) {
-            throw new RuntimeException("Une session existe déjà pour l'année " + session.getAnnee());
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Une session existe déjà pour l'année " + session.getAnnee()
+            );
         }
 
         session.setResponsable(responsable);
