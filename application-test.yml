@@ -1,4 +1,11 @@
+# application-test.yml
 spring:
+  application:
+    name: gestion-candidatures
+
+  profiles:
+    active: test
+
   datasource:
     url: jdbc:postgresql://localhost:5432/candieval
     driver-class-name: org.postgresql.Driver
@@ -8,13 +15,28 @@ spring:
   jpa:
     database-platform: org.hibernate.dialect.PostgreSQLDialect
     hibernate:
-      ddl-auto: update  # ✅ Crée/met à jour automatiquement
+      ddl-auto: update  # Met à jour le schéma automatiquement sans le supprimer
     show-sql: true
     properties:
       hibernate:
         format_sql: true
 
+# Configuration JWT
+app:
+  jwt:
+    secret: "MonSuperSecretJWTQuiFait256BitsMinimumPourEtreSecurise123456789"
+    expiration: 86400000          # 24h
+    refresh-expiration: 604800000 # 7 jours
+
+# Logging
 logging:
   level:
     fr.lyon1.tiw: INFO
     org.hibernate.SQL: DEBUG
+
+# Swagger
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
