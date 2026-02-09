@@ -1,6 +1,6 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/candieval_prod
+    url: jdbc:postgresql://localhost:5432/candieval
     driver-class-name: org.postgresql.Driver
     username: admin
     password: admin
@@ -8,15 +8,20 @@ spring:
   jpa:
     database-platform: org.hibernate.dialect.PostgreSQLDialect
     hibernate:
-      ddl-auto: validate  # Ne modifie JAMAIS le schéma en production
+      ddl-auto: validate
     show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+
+# Configuration JWT avec un secret DIFFÉRENT en prod (recommandé)
+app:
+  jwt:
+    secret: "UnAutreSecretPourLaProdQuiFait256BitsMinimumSecurise987654321ABCDEF"
+    expiration: 86400000
+    refresh-expiration: 604800000
 
 logging:
   level:
     fr.lyon1.tiw: WARN
     org.hibernate.SQL: WARN
-
-# JWT avec secret différent en prod
-app:
-  jwt:
-    secret: "UnAutreSecretPourLaProdQuiFait256BitsMinimumSecurise987654321"

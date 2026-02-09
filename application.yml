@@ -2,28 +2,9 @@ spring:
   application:
     name: gestion-candidatures
 
-  jpa:
-    show-sql: true
-    properties:
-      hibernate:
-        format_sql: true
-
-# Configuration JWT (commune à tous les environnements)
-app:
-  jwt:
-    secret: "MonSuperSecretJWTQuiFait256BitsMinimumPourEtreSecurise123456789"
-    expiration: 86400000          # 24h en millisecondes
-    refresh-expiration: 604800000 # 7 jours
-
 # Swagger
 springdoc:
   api-docs:
     path: /v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
-
-# Logging
-logging:
-  level:
-    fr.lyon1.tiw: INFO
-    org.hibernate.SQL: DEBUG
