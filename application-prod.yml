@@ -1,6 +1,6 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/candieval
+    url: jdbc:postgresql://localhost:5432/candieval_prod
     driver-class-name: org.postgresql.Driver
     username: admin
     password: admin
@@ -8,13 +8,15 @@ spring:
   jpa:
     database-platform: org.hibernate.dialect.PostgreSQLDialect
     hibernate:
-      ddl-auto: update  # ✅ Crée/met à jour automatiquement
-    show-sql: true
-    properties:
-      hibernate:
-        format_sql: true
+      ddl-auto: validate  # Ne modifie JAMAIS le schéma en production
+    show-sql: false
 
 logging:
   level:
-    fr.lyon1.tiw: INFO
-    org.hibernate.SQL: DEBUG
+    fr.lyon1.tiw: WARN
+    org.hibernate.SQL: WARN
+
+# JWT avec secret différent en prod
+app:
+  jwt:
+    secret: "UnAutreSecretPourLaProdQuiFait256BitsMinimumSecurise987654321"

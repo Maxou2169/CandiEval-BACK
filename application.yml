@@ -2,23 +2,18 @@ spring:
   application:
     name: gestion-candidatures
 
-  profiles:
-    active: local
-
   jpa:
     show-sql: true
-    hibernate:
-      ddl-auto: create-drop  # Recrée le schéma à chaque démarrage
     properties:
       hibernate:
         format_sql: true
 
-# Configuration JWT
+# Configuration JWT (commune à tous les environnements)
 app:
   jwt:
     secret: "MonSuperSecretJWTQuiFait256BitsMinimumPourEtreSecurise123456789"
-    expiration: 86400000  # 24h en millisecondes
-    refresh-expiration: 604800000  # 7 jours
+    expiration: 86400000          # 24h en millisecondes
+    refresh-expiration: 604800000 # 7 jours
 
 # Swagger
 springdoc:
@@ -26,3 +21,9 @@ springdoc:
     path: /v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
+
+# Logging
+logging:
+  level:
+    fr.lyon1.tiw: INFO
+    org.hibernate.SQL: DEBUG
