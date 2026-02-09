@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: gestion-candidatures
+
+  # Profil par défaut (utilisé si aucun autre n'est spécifié)
+  profiles:
+    active: local
+
+# Configuration JWT (commune à tous les profils)
+app:
+  jwt:
+    secret: "MonSuperSecretJWTQuiFait256BitsMinimumPourEtreSecurise123456789"
+    expiration: 86400000
+    refresh-expiration: 604800000
+
+# Swagger
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    defaultModelsExpandDepth: -1
