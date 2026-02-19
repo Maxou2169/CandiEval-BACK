@@ -28,4 +28,6 @@ public interface CandidatureService {
     CandidatureDetailResponse transfer(Integer candidatureId, TransferRequest request);
 
     CandidatureDetailResponse decide(Integer candidatureId, DecisionRequest request);
+
+    BulkCategorizeResponse bulkCategorize(BulkCategorizeRequest request);
 }

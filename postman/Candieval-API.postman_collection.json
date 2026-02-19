@@ -2,7 +2,7 @@
 	"info": {
 		"_postman_id": "candieval-api-collection",
 		"name": "Candieval API",
-		"description": "Collection Postman pour l'API Candieval - Gestion des candidatures",
+		"description": "Collection Postman pour l'API Candieval - Gestion des candidatures\n\n## Rôles\n- **RESPONSABLE** : accès complet (sessions, motifs, décisions finales, liste utilisateurs)\n- **EVALUATEUR** : voit uniquement ses candidatures assignées\n\n## Authentification\nConnectez-vous via Auth > Login, le token JWT est automatiquement sauvegardé.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"variable": [
@@ -22,7 +22,7 @@
 			"name": "Auth",
 			"item": [
 				{
-					"name": "Login - Admin",
+					"name": "Login - Admin (Responsable)",
 					"event": [
 						{
 							"listen": "test",
@@ -33,11 +33,9 @@
 									"    pm.collectionVariables.set(\"token\", jsonData.token);",
 									"    console.log(\"Token saved!\");",
 									"}",
-									"",
 									"pm.test(\"Status code is 200\", function () {",
 									"    pm.response.to.have.status(200);",
 									"});",
-									"",
 									"pm.test(\"Response has token\", function () {",
 									"    pm.expect(jsonData).to.have.property('token');",
 									"});"
@@ -48,12 +46,7 @@
 					],
 					"request": {
 						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
+						"header": [{"key": "Content-Type", "value": "application/json"}],
 						"body": {
 							"mode": "raw",
 							"raw": "{\n    \"email\": \"admin@lyon1.fr\",\n    \"password\": \"admin123\"\n}"
@@ -77,9 +70,7 @@
 									"var jsonData = pm.response.json();",
 									"if (jsonData.token) {",
 									"    pm.collectionVariables.set(\"token\", jsonData.token);",
-									"    console.log(\"Token saved!\");",
 									"}",
-									"",
 									"pm.test(\"Status code is 200\", function () {",
 									"    pm.response.to.have.status(200);",
 									"});"
@@ -90,12 +81,7 @@
 					],
 					"request": {
 						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
+						"header": [{"key": "Content-Type", "value": "application/json"}],
 						"body": {
 							"mode": "raw",
 							"raw": "{\n    \"email\": \"evaluateur@lyon1.fr\",\n    \"password\": \"eval123\"\n}"
@@ -105,7 +91,7 @@
 							"host": ["{{baseUrl}}"],
 							"path": ["api", "auth", "login"]
 						},
-						"description": "Connexion en tant qu'évaluateur (Jean Dupont)"
+						"description": "Connexion en tant qu'évaluateur (Jean Dupont) — ne voit que ses candidatures assignées"
 					},
 					"response": []
 				},
@@ -119,9 +105,7 @@
 									"var jsonData = pm.response.json();",
 									"if (jsonData.token) {",
 									"    pm.collectionVariables.set(\"token\", jsonData.token);",
-									"    console.log(\"Token saved!\");",
 									"}",
-									"",
 									"pm.test(\"Status code is 200\", function () {",
 									"    pm.response.to.have.status(200);",
 									"});"
@@ -132,12 +116,7 @@
 					],
 					"request": {
 						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
+						"header": [{"key": "Content-Type", "value": "application/json"}],
 						"body": {
 							"mode": "raw",
 							"raw": "{\n    \"email\": \"marie.martin@lyon1.fr\",\n    \"password\": \"eval123\"\n}"
@@ -155,18 +134,315 @@
 					"name": "Get Current User",
 					"request": {
 						"method": "GET",
-						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{token}}"
-							}
-						],
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
 						"url": {
 							"raw": "{{baseUrl}}/api/auth/me",
 							"host": ["{{baseUrl}}"],
 							"path": ["api", "auth", "me"]
 						},
 						"description": "Récupérer les infos de l'utilisateur connecté"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Sessions",
+			"description": "Gestion des sessions d'évaluation",
+			"item": [
+				{
+					"name": "Liste des sessions",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"Response is an array\", function () {",
+									"    pm.expect(pm.response.json()).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+						"url": {
+							"raw": "{{baseUrl}}/api/session-evaluation",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "session-evaluation"]
+						},
+						"description": "Retourne la liste de toutes les sessions d'évaluation (page d'accueil utilisateur)"
+					},
+					"response": []
+				},
+				{
+					"name": "Détail d'une session",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"Response has id\", function () {",
+									"    pm.expect(pm.response.json()).to.have.property('id');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+						"url": {
+							"raw": "{{baseUrl}}/api/session-evaluation/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "session-evaluation", "1"]
+						},
+						"description": "Retourne les détails d'une session par son ID (inclut dateLimite et motifs affectés)"
+					},
+					"response": []
+				},
+				{
+					"name": "Créer une session",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{token}}"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nom\": \"Session Master Informatique 2025\",\n    \"placesDisponibles\": 25,\n    \"annee\": 2025,\n    \"statut\": \"OUVERTE\",\n    \"type\": \"MASTER\",\n    \"dateLimite\": \"2025-06-30\",\n    \"motifIds\": [1, 2]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/session-evaluation/createSession",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "session-evaluation", "createSession"]
+						},
+						"description": "Créer une nouvelle session (RESPONSABLE uniquement)"
+					},
+					"response": []
+				},
+				{
+					"name": "Ajouter un évaluateur à une session",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{token}}"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"sessionId\": 1,\n    \"userId\": 2\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/session-evaluation/addEvaluateur",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "session-evaluation", "addEvaluateur"]
+						},
+						"description": "Ajouter un évaluateur à une session (RESPONSABLE uniquement)"
+					},
+					"response": []
+				},
+				{
+					"name": "Motifs d'une session",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"Response is an array\", function () {",
+									"    pm.expect(pm.response.json()).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+						"url": {
+							"raw": "{{baseUrl}}/api/session-evaluation/1/motifs",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "session-evaluation", "1", "motifs"]
+						},
+						"description": "Liste des motifs de refus affectés à une session"
+					},
+					"response": []
+				},
+				{
+					"name": "Affecter un motif à une session",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+						"url": {
+							"raw": "{{baseUrl}}/api/session-evaluation/1/motifs/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "session-evaluation", "1", "motifs", "1"]
+						},
+						"description": "Affecter le motif ID=1 à la session ID=1 (RESPONSABLE uniquement)"
+					},
+					"response": []
+				},
+				{
+					"name": "Retirer un motif d'une session",
+					"request": {
+						"method": "DELETE",
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+						"url": {
+							"raw": "{{baseUrl}}/api/session-evaluation/1/motifs/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "session-evaluation", "1", "motifs", "1"]
+						},
+						"description": "Retirer le motif ID=1 de la session ID=1 (RESPONSABLE uniquement)"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Motifs de refus",
+			"description": "Paramétrage des motifs de refus de candidature",
+			"item": [
+				{
+					"name": "Liste de tous les motifs",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"Response is an array\", function () {",
+									"    pm.expect(pm.response.json()).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+						"url": {
+							"raw": "{{baseUrl}}/api/motifs",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "motifs"]
+						},
+						"description": "Retourne tous les motifs de refus disponibles (RESPONSABLE & EVALUATEUR)"
+					},
+					"response": []
+				},
+				{
+					"name": "Créer un motif",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"Response has id\", function () {",
+									"    pm.expect(pm.response.json()).to.have.property('id');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{token}}"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"description\": \"Profil insuffisant par rapport aux critères d'admission\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/motifs",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "motifs"]
+						},
+						"description": "Créer un nouveau motif de refus (RESPONSABLE uniquement)"
+					},
+					"response": []
+				},
+				{
+					"name": "Supprimer un motif",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 204\", function () {",
+									"    pm.response.to.have.status(204);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+						"url": {
+							"raw": "{{baseUrl}}/api/motifs/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "motifs", "1"]
+						},
+						"description": "Supprimer un motif de refus par son ID (RESPONSABLE uniquement)"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Utilisateurs",
+			"description": "Gestion des utilisateurs de l'application",
+			"item": [
+				{
+					"name": "Liste des utilisateurs",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"Response is an array\", function () {",
+									"    pm.expect(pm.response.json()).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+						"url": {
+							"raw": "{{baseUrl}}/api/utilisateurs",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "utilisateurs"]
+						},
+						"description": "Liste de tous les utilisateurs de l'application (RESPONSABLE uniquement). Utile pour ajouter des évaluateurs à une session."
 					},
 					"response": []
 				}
@@ -185,7 +461,6 @@
 									"pm.test(\"Status code is 200\", function () {",
 									"    pm.response.to.have.status(200);",
 									"});",
-									"",
 									"pm.test(\"Response has session info\", function () {",
 									"    var jsonData = pm.response.json();",
 									"    pm.expect(jsonData).to.have.property('sessionId');",
@@ -199,12 +474,7 @@
 					],
 					"request": {
 						"method": "GET",
-						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{token}}"
-							}
-						],
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
 						"url": {
 							"raw": "{{baseUrl}}/api/dashboard/session/1",
 							"host": ["{{baseUrl}}"],
@@ -224,10 +494,8 @@
 									"pm.test(\"Status code is 200\", function () {",
 									"    pm.response.to.have.status(200);",
 									"});",
-									"",
 									"pm.test(\"Response is an array\", function () {",
-									"    var jsonData = pm.response.json();",
-									"    pm.expect(jsonData).to.be.an('array');",
+									"    pm.expect(pm.response.json()).to.be.an('array');",
 									"});"
 								],
 								"type": "text/javascript"
@@ -236,12 +504,7 @@
 					],
 					"request": {
 						"method": "GET",
-						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{token}}"
-							}
-						],
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
 						"url": {
 							"raw": "{{baseUrl}}/api/dashboard/session/1/evaluateurs",
 							"host": ["{{baseUrl}}"],
@@ -257,7 +520,7 @@
 			"name": "Candidatures - Liste",
 			"item": [
 				{
-					"name": "List All Candidatures",
+					"name": "Liste des candidatures (Responsable - tout voir)",
 					"event": [
 						{
 							"listen": "test",
@@ -266,7 +529,6 @@
 									"pm.test(\"Status code is 200\", function () {",
 									"    pm.response.to.have.status(200);",
 									"});",
-									"",
 									"pm.test(\"Response has pagination info\", function () {",
 									"    var jsonData = pm.response.json();",
 									"    pm.expect(jsonData).to.have.property('content');",
@@ -280,28 +542,32 @@
 					],
 					"request": {
 						"method": "GET",
-						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{token}}"
-							}
-						],
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
 						"url": {
 							"raw": "{{baseUrl}}/api/candidatures/session/1?page=0&size=10",
 							"host": ["{{baseUrl}}"],
 							"path": ["api", "candidatures", "session", "1"],
 							"query": [
-								{
-									"key": "page",
-									"value": "0"
-								},
-								{
-									"key": "size",
-									"value": "10"
-								}
+								{"key": "page", "value": "0"},
+								{"key": "size", "value": "10"}
 							]
 						},
-						"description": "Liste paginée de toutes les candidatures"
+						"description": "Le RESPONSABLE voit toutes les candidatures. L'EVALUATEUR ne voit que les siennes (filtre automatique par rôle)."
+					},
+					"response": []
+				},
+				{
+					"name": "Filtrer par évaluateur (Responsable)",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+						"url": {
+							"raw": "{{baseUrl}}/api/candidatures/session/1?evaluateurId=2",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "candidatures", "session", "1"],
+							"query": [{"key": "evaluateurId", "value": "2"}]
+						},
+						"description": "Filtrer par évaluateur (RESPONSABLE uniquement, ignoré pour les évaluateurs)"
 					},
 					"response": []
 				},
@@ -309,22 +575,12 @@
 					"name": "Filter by Etat - EN_ATTENTE",
 					"request": {
 						"method": "GET",
-						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{token}}"
-							}
-						],
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
 						"url": {
 							"raw": "{{baseUrl}}/api/candidatures/session/1?etat=EN_ATTENTE",
 							"host": ["{{baseUrl}}"],
 							"path": ["api", "candidatures", "session", "1"],
-							"query": [
-								{
-									"key": "etat",
-									"value": "EN_ATTENTE"
-								}
-							]
+							"query": [{"key": "etat", "value": "EN_ATTENTE"}]
 						},
 						"description": "Filtrer par état EN_ATTENTE"
 					},
@@ -334,22 +590,12 @@
 					"name": "Filter by Categorie - OUI_PLUS_PLUS",
 					"request": {
 						"method": "GET",
-						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{token}}"
-							}
-						],
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
 						"url": {
 							"raw": "{{baseUrl}}/api/candidatures/session/1?categorie=OUI_PLUS_PLUS",
 							"host": ["{{baseUrl}}"],
 							"path": ["api", "candidatures", "session", "1"],
-							"query": [
-								{
-									"key": "categorie",
-									"value": "OUI_PLUS_PLUS"
-								}
-							]
+							"query": [{"key": "categorie", "value": "OUI_PLUS_PLUS"}]
 						},
 						"description": "Filtrer par catégorie OUI++"
 					},
@@ -359,53 +605,32 @@
 					"name": "Search by Name",
 					"request": {
 						"method": "GET",
-						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{token}}"
-							}
-						],
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
 						"url": {
 							"raw": "{{baseUrl}}/api/candidatures/session/1?search=bernard",
 							"host": ["{{baseUrl}}"],
 							"path": ["api", "candidatures", "session", "1"],
-							"query": [
-								{
-									"key": "search",
-									"value": "bernard"
-								}
-							]
+							"query": [{"key": "search", "value": "bernard"}]
 						},
 						"description": "Rechercher par nom/prénom du candidat"
 					},
 					"response": []
 				},
 				{
-					"name": "My Candidatures",
+					"name": "Mes candidatures (Evaluateur)",
 					"request": {
 						"method": "GET",
-						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{token}}"
-							}
-						],
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
 						"url": {
 							"raw": "{{baseUrl}}/api/candidatures/session/1/my?page=0&size=10",
 							"host": ["{{baseUrl}}"],
 							"path": ["api", "candidatures", "session", "1", "my"],
 							"query": [
-								{
-									"key": "page",
-									"value": "0"
-								},
-								{
-									"key": "size",
-									"value": "10"
-								}
+								{"key": "page", "value": "0"},
+								{"key": "size", "value": "10"}
 							]
 						},
-						"description": "Mes candidatures assignées (EVALUATEUR)"
+						"description": "Mes candidatures assignées (EVALUATEUR uniquement)"
 					},
 					"response": []
 				}
@@ -424,7 +649,6 @@
 									"pm.test(\"Status code is 200\", function () {",
 									"    pm.response.to.have.status(200);",
 									"});",
-									"",
 									"pm.test(\"Response has candidature info\", function () {",
 									"    var jsonData = pm.response.json();",
 									"    pm.expect(jsonData).to.have.property('id');",
@@ -438,24 +662,14 @@
 					],
 					"request": {
 						"method": "GET",
-						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{token}}"
-							}
-						],
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
 						"url": {
 							"raw": "{{baseUrl}}/api/candidatures/3?sessionId=1",
 							"host": ["{{baseUrl}}"],
 							"path": ["api", "candidatures", "3"],
-							"query": [
-								{
-									"key": "sessionId",
-									"value": "1"
-								}
-							]
+							"query": [{"key": "sessionId", "value": "1"}]
 						},
-						"description": "Détails complets d'une candidature avec annotations et navigation"
+						"description": "Détails complets d'une candidature avec annotations et navigation (précédent/suivant)"
 					},
 					"response": []
 				},
@@ -464,14 +678,8 @@
 					"request": {
 						"method": "PUT",
 						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{token}}"
-							},
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
+							{"key": "Authorization", "value": "Bearer {{token}}"},
+							{"key": "Content-Type", "value": "application/json"}
 						],
 						"body": {
 							"mode": "raw",
@@ -482,7 +690,7 @@
 							"host": ["{{baseUrl}}"],
 							"path": ["api", "candidatures", "3", "annotations"]
 						},
-						"description": "Sauvegarder les annotations d'une candidature"
+						"description": "Sauvegarder les annotations d'une candidature (état passe automatiquement à EN_COURS)"
 					},
 					"response": []
 				},
@@ -491,19 +699,10 @@
 					"request": {
 						"method": "PUT",
 						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{token}}"
-							},
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
+							{"key": "Authorization", "value": "Bearer {{token}}"},
+							{"key": "Content-Type", "value": "application/json"}
 						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"categorie\": \"OUI_PLUS_PLUS\"\n}"
-						},
+						"body": {"mode": "raw", "raw": "{\n    \"categorie\": \"OUI_PLUS_PLUS\"\n}"},
 						"url": {
 							"raw": "{{baseUrl}}/api/candidatures/3/categorize",
 							"host": ["{{baseUrl}}"],
@@ -518,19 +717,10 @@
 					"request": {
 						"method": "PUT",
 						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{token}}"
-							},
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
+							{"key": "Authorization", "value": "Bearer {{token}}"},
+							{"key": "Content-Type", "value": "application/json"}
 						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"categorie\": \"OUI\"\n}"
-						},
+						"body": {"mode": "raw", "raw": "{\n    \"categorie\": \"OUI\"\n}"},
 						"url": {
 							"raw": "{{baseUrl}}/api/candidatures/3/categorize",
 							"host": ["{{baseUrl}}"],
@@ -545,19 +735,10 @@
 					"request": {
 						"method": "PUT",
 						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{token}}"
-							},
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
+							{"key": "Authorization", "value": "Bearer {{token}}"},
+							{"key": "Content-Type", "value": "application/json"}
 						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"categorie\": \"PEUT_ETRE\"\n}"
-						},
+						"body": {"mode": "raw", "raw": "{\n    \"categorie\": \"PEUT_ETRE\"\n}"},
 						"url": {
 							"raw": "{{baseUrl}}/api/candidatures/3/categorize",
 							"host": ["{{baseUrl}}"],
@@ -572,19 +753,10 @@
 					"request": {
 						"method": "PUT",
 						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{token}}"
-							},
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
+							{"key": "Authorization", "value": "Bearer {{token}}"},
+							{"key": "Content-Type", "value": "application/json"}
 						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"categorie\": \"NON\"\n}"
-						},
+						"body": {"mode": "raw", "raw": "{\n    \"categorie\": \"NON\"\n}"},
 						"url": {
 							"raw": "{{baseUrl}}/api/candidatures/3/categorize",
 							"host": ["{{baseUrl}}"],
@@ -595,23 +767,54 @@
 					"response": []
 				},
 				{
+					"name": "Catégorisation en masse (Bulk)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"Response has updated count\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('updated');",
+									"    pm.expect(jsonData).to.have.property('skipped');",
+									"    pm.expect(jsonData).to.have.property('categorie');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{token}}"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"candidatureIds\": [1, 2, 3, 4, 5],\n    \"categorie\": \"OUI\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/candidatures/bulk-categorize",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "candidatures", "bulk-categorize"]
+						},
+						"description": "Catégoriser plusieurs candidatures en une seule requête. Retourne le nombre de candidatures mises à jour et ignorées (EVALUEE non modifiées)."
+					},
+					"response": []
+				},
+				{
 					"name": "Transfer to Another Evaluateur",
 					"request": {
 						"method": "PUT",
 						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{token}}"
-							},
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
+							{"key": "Authorization", "value": "Bearer {{token}}"},
+							{"key": "Content-Type", "value": "application/json"}
 						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"evaluateurId\": 3\n}"
-						},
+						"body": {"mode": "raw", "raw": "{\n    \"evaluateurId\": 3\n}"},
 						"url": {
 							"raw": "{{baseUrl}}/api/candidatures/3/transfer",
 							"host": ["{{baseUrl}}"],
@@ -626,14 +829,8 @@
 					"request": {
 						"method": "PUT",
 						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{token}}"
-							},
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
+							{"key": "Authorization", "value": "Bearer {{token}}"},
+							{"key": "Content-Type", "value": "application/json"}
 						],
 						"body": {
 							"mode": "raw",
@@ -653,14 +850,8 @@
 					"request": {
 						"method": "PUT",
 						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{token}}"
-							},
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
+							{"key": "Authorization", "value": "Bearer {{token}}"},
+							{"key": "Content-Type", "value": "application/json"}
 						],
 						"body": {
 							"mode": "raw",
@@ -672,65 +863,6 @@
 							"path": ["api", "candidatures", "4", "decision"]
 						},
 						"description": "Refuser une candidature (RESPONSABLE uniquement)"
-					},
-					"response": []
-				}
-			]
-		},
-		{
-			"name": "Session",
-			"item": [
-				{
-					"name": "Create Session",
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{token}}"
-							},
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"nom\": \"Session Test 2025\",\n    \"placesDisponibles\": 25,\n    \"annee\": 2025,\n    \"statut\": \"OUVERTE\",\n    \"type\": \"MASTER\",\n    \"dateLimite\": \"2025-06-30\"\n}"
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/session-evaluation/createSession",
-							"host": ["{{baseUrl}}"],
-							"path": ["api", "session-evaluation", "createSession"]
-						},
-						"description": "Créer une nouvelle session (RESPONSABLE uniquement)"
-					},
-					"response": []
-				},
-				{
-					"name": "Add Evaluateur to Session",
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{token}}"
-							},
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"sessionId\": 1,\n    \"userId\": 2\n}"
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/session-evaluation/addEvaluateur",
-							"host": ["{{baseUrl}}"],
-							"path": ["api", "session-evaluation", "addEvaluateur"]
-						},
-						"description": "Ajouter un évaluateur à une session (RESPONSABLE uniquement)"
 					},
 					"response": []
 				}

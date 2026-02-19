@@ -3,6 +3,10 @@ package tiw.candidatures.dto;
 import lombok.Data;
 import tiw.candidatures.models.SessionEvaluation;
 
+import java.time.LocalDate;
+import java.util.List;
+import java.util.stream.Collectors;
+
 @Data
 public class SessionEvaluationResponse {
     private Integer id;
@@ -12,6 +16,8 @@ public class SessionEvaluationResponse {
     private Integer placesDisponibles;
     private String statut;
     private String type;
+    private LocalDate dateLimite;
+    private List<MotifResponse> motifs;
 
     public SessionEvaluationResponse() {
     }
@@ -23,38 +29,16 @@ public class SessionEvaluationResponse {
         this.placesDisponibles = session.getPlacesDisponibles();
         this.statut = session.getStatut();
         this.type = session.getType();
+        this.dateLimite = session.getDateLimite();
 
         if (session.getResponsable() != null) {
             this.idResponsable = session.getResponsable().getId();
         }
-    }
 
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public void setAnnee(Integer annee) {
-        this.annee = annee;
-    }
-
-    public void setIdResponsable(Integer idResponsable) {
-        this.idResponsable = idResponsable;
-    }
-
-    public void setNom(String nom) {
-        this.nom = nom;
-    }
-
-    public void setPlacesDisponibles(Integer placesDisponibles) {
-        this.placesDisponibles = placesDisponibles;
-    }
-
-    public void setStatut(String statut) {
-        this.statut = statut;
-    }
-
-    public void setType(String type) {
-        this.type = type;
+        if (session.getMotifs() != null) {
+            this.motifs = session.getMotifs().stream()
+                    .map(MotifResponse::from)
+                    .collect(Collectors.toList());
+        }
     }
 }
-
