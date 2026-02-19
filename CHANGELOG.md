@@ -26,7 +26,7 @@ C'est cette liste qui sert de page d'accueil après la connexion.
 
 ## 2. Motifs de refus — Paramétrage global
 
-Un écran de paramétrage permet de gérer les motifs de refus disponibles dans l'application.
+Un écran de paramétrage permet de gérer les motifs de refus disponibles dans l'application. Les motifs sont **globaux** : ils ne sont pas liés à une session particulière. Tous les évaluateurs voient la même liste de motifs, quelle que soit la session.
 
 ### Ce que peut faire le responsable :
 
@@ -35,19 +35,6 @@ Un écran de paramétrage permet de gérer les motifs de refus disponibles dans 
 | Voir tous les motifs disponibles | `GET /api/motifs` |
 | Créer un nouveau motif | `POST /api/motifs` |
 | Supprimer un motif | `DELETE /api/motifs/{id}` |
-
-### Affecter des motifs à une session :
-
-Les motifs à utiliser pour une session donnée se choisissent à la **création** de la session ou peuvent être modifiés après.
-
-| Action | Endpoint |
-|---|---|
-| Choisir les motifs à la création | Champ `motifIds` dans `POST /api/session-evaluation/createSession` |
-| Voir les motifs d'une session | `GET /api/session-evaluation/{id}/motifs` |
-| Ajouter un motif à une session | `POST /api/session-evaluation/{id}/motifs/{motifId}` |
-| Retirer un motif d'une session | `DELETE /api/session-evaluation/{id}/motifs/{motifId}` |
-
-Quand un évaluateur consulte une session, il ne voit que les motifs de refus affectés à celle-ci.
 
 ---
 
@@ -100,8 +87,5 @@ Retourne le nombre de candidatures mises à jour et celles ignorées (les candid
 | `GET` | `/api/motifs` | Tous | Liste de tous les motifs |
 | `POST` | `/api/motifs` | Responsable | Créer un motif |
 | `DELETE` | `/api/motifs/{id}` | Responsable | Supprimer un motif |
-| `GET` | `/api/session-evaluation/{id}/motifs` | Tous | Motifs d'une session |
-| `POST` | `/api/session-evaluation/{id}/motifs/{mid}` | Responsable | Affecter un motif à une session |
-| `DELETE` | `/api/session-evaluation/{id}/motifs/{mid}` | Responsable | Retirer un motif d'une session |
 | `GET` | `/api/utilisateurs` | Responsable | Liste des utilisateurs |
 | `PUT` | `/api/candidatures/bulk-categorize` | Tous | Catégoriser plusieurs candidatures |

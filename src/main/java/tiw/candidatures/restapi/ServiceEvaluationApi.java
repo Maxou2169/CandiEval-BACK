@@ -14,14 +14,12 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import tiw.candidatures.dto.AddEvaluateurRequest;
-import tiw.candidatures.dto.MotifResponse;
 import tiw.candidatures.dto.SessionEvaluationResponse;
 import tiw.candidatures.dto.SessionEvaluationRequest;
 import tiw.candidatures.models.SessionEvaluation;
 import tiw.candidatures.models.Utilisateur;
 import tiw.candidatures.repositories.SessionEvaluationRepository;
 import tiw.candidatures.repositories.UtilisateurRepository;
-import tiw.candidatures.services.MotifService;
 import tiw.candidatures.services.SessionEvaluateurService;
 import tiw.candidatures.services.SessionEvaluationService;
 
@@ -37,18 +35,15 @@ public class ServiceEvaluationApi {
     private final SessionEvaluationRepository sessionEvaluationRepository;
     private final UtilisateurRepository utilisateurRepository;
     private final SessionEvaluateurService sessionEvaluateurService;
-    private final MotifService motifService;
 
     public ServiceEvaluationApi(SessionEvaluationService sessionEvaluationService,
                                 SessionEvaluationRepository sessionEvaluationRepository,
                                 UtilisateurRepository utilisateurRepository,
-                                SessionEvaluateurService sessionEvaluateurService,
-                                MotifService motifService) {
+                                SessionEvaluateurService sessionEvaluateurService) {
         this.sessionEvaluationService = sessionEvaluationService;
         this.sessionEvaluationRepository = sessionEvaluationRepository;
         this.utilisateurRepository = utilisateurRepository;
         this.sessionEvaluateurService = sessionEvaluateurService;
-        this.motifService = motifService;
     }
 
     @Operation(summary = "Liste des sessions",
@@ -67,7 +62,6 @@ public class ServiceEvaluationApi {
                     .map(SessionEvaluationResponse::new)
                     .collect(Collectors.toList());
         } else {
-            // L'évaluateur ne voit que ses sessions
             Utilisateur currentUser = getCurrentUser();
             sessions = sessionEvaluationRepository.findByEvaluateursId(currentUser.getId()).stream()
                     .map(SessionEvaluationResponse::new)
@@ -104,18 +98,7 @@ public class ServiceEvaluationApi {
         session.setDateLimite(sessionRequest.getDateLimite());
 
         SessionEvaluation createdSession = sessionEvaluationService.createSession(session, responsable.getId());
-
-        // Affecter les motifs choisis à la création
-        if (sessionRequest.getMotifIds() != null && !sessionRequest.getMotifIds().isEmpty()) {
-            for (Integer motifId : sessionRequest.getMotifIds()) {
-                motifService.addMotifToSession(createdSession.getId(), motifId);
-            }
-        }
-
-        // Recharger la session pour avoir les motifs dans la réponse
-        return new SessionEvaluationResponse(
-                sessionEvaluationRepository.findById(createdSession.getId()).get()
-        );
+        return new SessionEvaluationResponse(createdSession);
     }
 
     @PreAuthorize("hasRole('ROLE_RESPONSABLE')")
@@ -126,47 +109,6 @@ public class ServiceEvaluationApi {
             return ResponseEntity.badRequest().build();
         }
         return ResponseEntity.ok().build();
-    }
-
-    // --- Gestion des motifs de refus d'une session ---
-
-    @Operation(summary = "Motifs de refus d'une session", description = "Retourne les motifs de refus affectés à une session")
-    @ApiResponse(responseCode = "200", description = "Liste récupérée avec succès")
-    @PreAuthorize("hasRole('ROLE_RESPONSABLE') or hasRole('ROLE_EVALUATEUR')")
-    @GetMapping("/{sessionId}/motifs")
-    public ResponseEntity<List<MotifResponse>> getMotifsForSession(
-            @Parameter(description = "ID de la session") @PathVariable Integer sessionId) {
-        return ResponseEntity.ok(motifService.getMotifsForSession(sessionId));
-    }
-
-    @Operation(summary = "Affecter un motif à une session", description = "Ajoute un motif de refus à une session (RESPONSABLE uniquement)")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "204", description = "Motif affecté"),
-            @ApiResponse(responseCode = "404", description = "Session ou motif non trouvé"),
-            @ApiResponse(responseCode = "403", description = "Accès refusé")
-    })
-    @PreAuthorize("hasRole('ROLE_RESPONSABLE')")
-    @PostMapping("/{sessionId}/motifs/{motifId}")
-    public ResponseEntity<Void> addMotifToSession(
-            @Parameter(description = "ID de la session") @PathVariable Integer sessionId,
-            @Parameter(description = "ID du motif") @PathVariable Integer motifId) {
-        motifService.addMotifToSession(sessionId, motifId);
-        return ResponseEntity.noContent().build();
-    }
-
-    @Operation(summary = "Retirer un motif d'une session", description = "Supprime l'affectation d'un motif de refus à une session (RESPONSABLE uniquement)")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "204", description = "Motif retiré"),
-            @ApiResponse(responseCode = "404", description = "Session ou motif non trouvé"),
-            @ApiResponse(responseCode = "403", description = "Accès refusé")
-    })
-    @PreAuthorize("hasRole('ROLE_RESPONSABLE')")
-    @DeleteMapping("/{sessionId}/motifs/{motifId}")
-    public ResponseEntity<Void> removeMotifFromSession(
-            @Parameter(description = "ID de la session") @PathVariable Integer sessionId,
-            @Parameter(description = "ID du motif") @PathVariable Integer motifId) {
-        motifService.removeMotifFromSession(sessionId, motifId);
-        return ResponseEntity.noContent().build();
     }
 
     private Utilisateur getCurrentUser() {

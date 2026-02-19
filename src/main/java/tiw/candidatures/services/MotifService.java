@@ -12,10 +12,4 @@ public interface MotifService {
     MotifResponse createMotif(MotifRequest request);
 
     void deleteMotif(Integer id);
-
-    void addMotifToSession(Integer sessionId, Integer motifId);
-
-    void removeMotifFromSession(Integer sessionId, Integer motifId);
-
-    List<MotifResponse> getMotifsForSession(Integer sessionId);
 }

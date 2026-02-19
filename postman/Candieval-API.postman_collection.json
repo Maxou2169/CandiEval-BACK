@@ -220,7 +220,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"nom\": \"Session Master Informatique 2025\",\n    \"placesDisponibles\": 25,\n    \"annee\": 2025,\n    \"statut\": \"OUVERTE\",\n    \"type\": \"MASTER\",\n    \"dateLimite\": \"2025-06-30\",\n    \"motifIds\": [1, 2]\n}"
+							"raw": "{\n    \"nom\": \"Session Master Informatique 2025\",\n    \"placesDisponibles\": 25,\n    \"annee\": 2025,\n    \"statut\": \"OUVERTE\",\n    \"type\": \"MASTER\",\n    \"dateLimite\": \"2025-06-30\"\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/api/session-evaluation/createSession",
@@ -252,64 +252,6 @@
 					},
 					"response": []
 				},
-				{
-					"name": "Motifs d'une session",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 200\", function () {",
-									"    pm.response.to.have.status(200);",
-									"});",
-									"pm.test(\"Response is an array\", function () {",
-									"    pm.expect(pm.response.json()).to.be.an('array');",
-									"});"
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
-						"url": {
-							"raw": "{{baseUrl}}/api/session-evaluation/1/motifs",
-							"host": ["{{baseUrl}}"],
-							"path": ["api", "session-evaluation", "1", "motifs"]
-						},
-						"description": "Liste des motifs de refus affectés à une session"
-					},
-					"response": []
-				},
-				{
-					"name": "Affecter un motif à une session",
-					"request": {
-						"method": "POST",
-						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
-						"url": {
-							"raw": "{{baseUrl}}/api/session-evaluation/1/motifs/1",
-							"host": ["{{baseUrl}}"],
-							"path": ["api", "session-evaluation", "1", "motifs", "1"]
-						},
-						"description": "Affecter le motif ID=1 à la session ID=1 (RESPONSABLE uniquement)"
-					},
-					"response": []
-				},
-				{
-					"name": "Retirer un motif d'une session",
-					"request": {
-						"method": "DELETE",
-						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
-						"url": {
-							"raw": "{{baseUrl}}/api/session-evaluation/1/motifs/1",
-							"host": ["{{baseUrl}}"],
-							"path": ["api", "session-evaluation", "1", "motifs", "1"]
-						},
-						"description": "Retirer le motif ID=1 de la session ID=1 (RESPONSABLE uniquement)"
-					},
-					"response": []
-				}
 			]
 		},
 		{

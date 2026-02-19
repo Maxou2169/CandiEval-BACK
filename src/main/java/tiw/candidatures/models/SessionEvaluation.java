@@ -17,7 +17,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
-import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -62,11 +61,4 @@ public class SessionEvaluation {
     )
     private Set<Utilisateur> evaluateurs;
 
-    @ManyToMany
-    @JoinTable(
-            name = "session_motif",
-            joinColumns = @JoinColumn(name = "session_id"),
-            inverseJoinColumns = @JoinColumn(name = "motif_id")
-    )
-    private Set<Motif> motifs = new HashSet<>();
 }

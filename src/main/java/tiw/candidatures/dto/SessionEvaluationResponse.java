@@ -4,8 +4,6 @@ import lombok.Data;
 import tiw.candidatures.models.SessionEvaluation;
 
 import java.time.LocalDate;
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Data
 public class SessionEvaluationResponse {
@@ -17,7 +15,6 @@ public class SessionEvaluationResponse {
     private String statut;
     private String type;
     private LocalDate dateLimite;
-    private List<MotifResponse> motifs;
 
     public SessionEvaluationResponse() {
     }
@@ -33,12 +30,6 @@ public class SessionEvaluationResponse {
 
         if (session.getResponsable() != null) {
             this.idResponsable = session.getResponsable().getId();
-        }
-
-        if (session.getMotifs() != null) {
-            this.motifs = session.getMotifs().stream()
-                    .map(MotifResponse::from)
-                    .collect(Collectors.toList());
         }
     }
 }

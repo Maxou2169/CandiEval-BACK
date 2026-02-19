@@ -6,7 +6,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
-import java.util.List;
 
 @Data
 @Builder
@@ -19,6 +18,5 @@ public class SessionEvaluationRequest {
     private String statut;
     private String type;
     private LocalDate dateLimite;
-    private List<Integer> motifIds;
 }
 

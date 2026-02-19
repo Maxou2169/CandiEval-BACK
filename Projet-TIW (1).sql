@@ -241,16 +241,3 @@ CREATE TABLE session_evaluateur (
 );
 
 
--- session_motif definition (affectation des motifs de refus à une session)
-
--- Drop table
-
--- DROP TABLE session_motif;
-
-CREATE TABLE session_motif (
-	session_id int4 NOT NULL,
-	motif_id int4 NOT NULL,
-	CONSTRAINT session_motif_pkey PRIMARY KEY (session_id, motif_id),
-	CONSTRAINT session_motif_session_fkey FOREIGN KEY (session_id) REFERENCES session_evaluation(id),
-	CONSTRAINT session_motif_motif_fkey FOREIGN KEY (motif_id) REFERENCES motifs(id)
-);
