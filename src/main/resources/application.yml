@@ -6,12 +6,22 @@ spring:
   profiles:
     active: local
 
+  # Upload file size limits
+  servlet:
+    multipart:
+      max-file-size: 200MB
+      max-request-size: 200MB
+
 # Configuration JWT (commune à tous les profils)
 app:
   jwt:
     secret: "MonSuperSecretJWTQuiFait256BitsMinimumPourEtreSecurise123456789"
     expiration: 86400000
     refresh-expiration: 604800000
+
+# Storage for uploaded PDFs
+app.storage:
+  base-path: ./data/uploads
 
 # Swagger
 springdoc:
