@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
@@ -39,15 +40,26 @@ public class CandidatureApi {
     @GetMapping("/session/{sessionId}")
     public ResponseEntity<CandidaturePageResponse> getCandidatures(
             @Parameter(description = "ID de la session") @PathVariable Integer sessionId,
-            @Parameter(description = "ID de l'évaluateur (filtre)") @RequestParam(required = false) Integer evaluateurId,
+            @Parameter(description = "ID de l'évaluateur (filtre, ignoré pour les évaluateurs non-responsables)") @RequestParam(required = false) Integer evaluateurId,
             @Parameter(description = "État de la candidature (EN_ATTENTE, EN_COURS, CATEGORISEE, EVALUEE)") @RequestParam(required = false) String etat,
             @Parameter(description = "Catégorie (OUI_PLUS_PLUS, OUI, PEUT_ETRE, NON)") @RequestParam(required = false) String categorie,
             @Parameter(description = "Recherche sur nom/prénom du candidat") @RequestParam(required = false) String search,
             @Parameter(description = "Numéro de page (0-indexed)") @RequestParam(defaultValue = "0") int page,
             @Parameter(description = "Taille de la page") @RequestParam(defaultValue = "10") int size) {
 
+        // Les évaluateurs ne voient que leurs propres candidatures
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        boolean isResponsable = auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_RESPONSABLE"));
+
+        Integer effectiveEvaluateurId = evaluateurId;
+        if (!isResponsable) {
+            Utilisateur currentUser = getCurrentUser();
+            effectiveEvaluateurId = currentUser.getId();
+        }
+
         CandidaturePageResponse response = candidatureService.getCandidatures(
-                sessionId, evaluateurId, etat, categorie, search, page, size);
+                sessionId, effectiveEvaluateurId, etat, categorie, search, page, size);
         return ResponseEntity.ok(response);
     }
 
@@ -158,6 +170,22 @@ public class CandidatureApi {
             @Valid @RequestBody DecisionRequest request) {
 
         CandidatureDetailResponse response = candidatureService.decide(candidatureId, request);
+        return ResponseEntity.ok(response);
+    }
+
+    @Operation(summary = "Catégoriser plusieurs candidatures",
+            description = "Applique une catégorie à une liste de candidatures en une seule opération")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Catégorisation effectuée"),
+            @ApiResponse(responseCode = "400", description = "Requête invalide"),
+            @ApiResponse(responseCode = "401", description = "Non authentifié"),
+            @ApiResponse(responseCode = "403", description = "Accès refusé")
+    })
+    @PreAuthorize("hasRole('ROLE_RESPONSABLE') or hasRole('ROLE_EVALUATEUR')")
+    @PutMapping("/bulk-categorize")
+    public ResponseEntity<BulkCategorizeResponse> bulkCategorize(
+            @Valid @RequestBody BulkCategorizeRequest request) {
+        BulkCategorizeResponse response = candidatureService.bulkCategorize(request);
         return ResponseEntity.ok(response);
     }
 

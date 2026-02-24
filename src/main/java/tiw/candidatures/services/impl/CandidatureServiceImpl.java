@@ -204,6 +204,38 @@ public class CandidatureServiceImpl implements CandidatureService {
         return getCandidatureDetail(candidatureId, null);
     }
 
+    @Override
+    @Transactional
+    public BulkCategorizeResponse bulkCategorize(BulkCategorizeRequest request) {
+        int updated = 0;
+        int skipped = 0;
+
+        for (Integer id : request.getCandidatureIds()) {
+            var optCandidature = candidatureRepository.findById(id);
+            if (optCandidature.isEmpty()) {
+                skipped++;
+                continue;
+            }
+            Candidature candidature = optCandidature.get();
+            // On ne recatégorise pas les candidatures déjà évaluées définitivement
+            if ("EVALUEE".equals(candidature.getEtat())) {
+                skipped++;
+                continue;
+            }
+            candidature.setCategorie(request.getCategorie());
+            candidature.setEtat("CATEGORISEE");
+            candidature.setDateMaj(LocalDateTime.now());
+            candidatureRepository.save(candidature);
+            updated++;
+        }
+
+        return BulkCategorizeResponse.builder()
+                .updated(updated)
+                .skipped(skipped)
+                .categorie(request.getCategorie())
+                .build();
+    }
+
     private CandidaturePageResponse mapToPageResponse(Page<Candidature> candidaturePage) {
         List<CandidatureListItemResponse> content = candidaturePage.getContent().stream()
                 .map(this::mapToListItem)

@@ -60,4 +60,5 @@ public class SessionEvaluation {
             inverseJoinColumns = @JoinColumn(name = "user_id")
     )
     private Set<Utilisateur> evaluateurs;
+
 }

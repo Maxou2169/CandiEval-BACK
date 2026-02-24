@@ -1,51 +1,93 @@
 package tiw.candidatures.restapi;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import tiw.candidatures.dto.AddEvaluateurRequest;
 import tiw.candidatures.dto.SessionEvaluationResponse;
 import tiw.candidatures.dto.SessionEvaluationRequest;
 import tiw.candidatures.models.SessionEvaluation;
 import tiw.candidatures.models.Utilisateur;
+import tiw.candidatures.repositories.SessionEvaluationRepository;
 import tiw.candidatures.repositories.UtilisateurRepository;
 import tiw.candidatures.services.SessionEvaluateurService;
 import tiw.candidatures.services.SessionEvaluationService;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 @RestController
 @RequestMapping("/api/session-evaluation")
+@Tag(name = "Sessions", description = "API de gestion des sessions d'évaluation")
 public class ServiceEvaluationApi {
 
     private final SessionEvaluationService sessionEvaluationService;
+    private final SessionEvaluationRepository sessionEvaluationRepository;
     private final UtilisateurRepository utilisateurRepository;
     private final SessionEvaluateurService sessionEvaluateurService;
 
-    public ServiceEvaluationApi(SessionEvaluationService sessionEvaluationService, UtilisateurRepository utilisateurRepository, SessionEvaluateurService sessionEvaluateurService) {
+    public ServiceEvaluationApi(SessionEvaluationService sessionEvaluationService,
+                                SessionEvaluationRepository sessionEvaluationRepository,
+                                UtilisateurRepository utilisateurRepository,
+                                SessionEvaluateurService sessionEvaluateurService) {
         this.sessionEvaluationService = sessionEvaluationService;
+        this.sessionEvaluationRepository = sessionEvaluationRepository;
         this.utilisateurRepository = utilisateurRepository;
         this.sessionEvaluateurService = sessionEvaluateurService;
+    }
+
+    @Operation(summary = "Liste des sessions",
+            description = "Retourne toutes les sessions pour le RESPONSABLE, ou uniquement les sessions affectées pour l'EVALUATEUR")
+    @ApiResponse(responseCode = "200", description = "Liste récupérée avec succès")
+    @PreAuthorize("hasRole('ROLE_RESPONSABLE') or hasRole('ROLE_EVALUATEUR')")
+    @GetMapping
+    public ResponseEntity<List<SessionEvaluationResponse>> getAllSessions() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        boolean isResponsable = auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_RESPONSABLE"));
+
+        List<SessionEvaluationResponse> sessions;
+        if (isResponsable) {
+            sessions = sessionEvaluationRepository.findAll().stream()
+                    .map(SessionEvaluationResponse::new)
+                    .collect(Collectors.toList());
+        } else {
+            Utilisateur currentUser = getCurrentUser();
+            sessions = sessionEvaluationRepository.findByEvaluateursId(currentUser.getId()).stream()
+                    .map(SessionEvaluationResponse::new)
+                    .collect(Collectors.toList());
+        }
+        return ResponseEntity.ok(sessions);
+    }
+
+    @Operation(summary = "Détail d'une session", description = "Retourne les détails d'une session par son identifiant")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Session trouvée"),
+            @ApiResponse(responseCode = "404", description = "Session non trouvée")
+    })
+    @PreAuthorize("hasRole('ROLE_RESPONSABLE') or hasRole('ROLE_EVALUATEUR')")
+    @GetMapping("/{id}")
+    public ResponseEntity<SessionEvaluationResponse> getSessionById(
+            @Parameter(description = "ID de la session") @PathVariable Integer id) {
+        SessionEvaluation session = sessionEvaluationRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Session non trouvée: " + id));
+        return ResponseEntity.ok(new SessionEvaluationResponse(session));
     }
 
     @PreAuthorize("hasRole('ROLE_RESPONSABLE')")
     @PostMapping("/createSession")
     public SessionEvaluationResponse createSession(@RequestBody SessionEvaluationRequest sessionRequest) {
-        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        String email;
-        if (principal instanceof UserDetails) {
-            email = ((UserDetails) principal).getUsername();
-        } else {
-            email = principal.toString();
-        }
-
-        Utilisateur responsable = utilisateurRepository.findByEmail(email)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilisateur non trouvé"));
+        Utilisateur responsable = getCurrentUser();
 
         SessionEvaluation session = new SessionEvaluation();
         session.setNom(sessionRequest.getNom());
@@ -67,5 +109,17 @@ public class ServiceEvaluationApi {
             return ResponseEntity.badRequest().build();
         }
         return ResponseEntity.ok().build();
+    }
+
+    private Utilisateur getCurrentUser() {
+        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        String email;
+        if (principal instanceof UserDetails) {
+            email = ((UserDetails) principal).getUsername();
+        } else {
+            email = principal.toString();
+        }
+        return utilisateurRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilisateur non trouvé"));
     }
 }
