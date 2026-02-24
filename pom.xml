@@ -19,6 +19,7 @@
 
     <properties>
         <java.version>21</java.version>
+        <start-class>tiw.candidatures.DemoApplication</start-class>
     </properties>
 
     <dependencies>
@@ -125,6 +126,13 @@
             <groupId>jakarta.persistence</groupId>
             <artifactId>jakarta.persistence-api</artifactId>
             <version>3.1.0</version>
+        </dependency>
+
+        <!-- Apache POI - Excel (.xlsx) -->
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
+            <version>5.2.5</version>
         </dependency>
 
         <!-- Tests -->

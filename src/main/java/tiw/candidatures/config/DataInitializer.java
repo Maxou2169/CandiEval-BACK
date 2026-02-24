@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Set;
 
 @Component
-@Profile({"dev", "test"})
+@Profile({"dev", "test", "local"})
 @RequiredArgsConstructor
 @Slf4j
 public class DataInitializer implements CommandLineRunner {
@@ -182,10 +182,11 @@ public class DataInitializer implements CommandLineRunner {
     private void createCandidatures(SessionEvaluation session, List<Candidat> candidats,
                                     Utilisateur eval1, Utilisateur eval2) {
         LocalDateTime now = LocalDateTime.now();
+        Utilisateur responsable = session.getResponsable();
 
-        // Candidatures EN_ATTENTE (pas d'évaluateur assigné)
-        Candidature cand1 = createCandidature(session, candidats.get(0), null, "EN_ATTENTE", null, now);
-        Candidature cand2 = createCandidature(session, candidats.get(1), null, "EN_ATTENTE", null, now);
+        // Candidatures EN_ATTENTE (assignées au responsable par défaut)
+        Candidature cand1 = createCandidature(session, candidats.get(0), responsable, "EN_ATTENTE", null, now);
+        Candidature cand2 = createCandidature(session, candidats.get(1), responsable, "EN_ATTENTE", null, now);
 
         // Candidatures EN_COURS (évaluateur assigné, en cours de traitement)
         Candidature cand3 = createCandidature(session, candidats.get(2), eval1, "EN_COURS", null, now.minusDays(2));
