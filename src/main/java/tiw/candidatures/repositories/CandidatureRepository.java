@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -30,6 +31,10 @@ public interface CandidatureRepository extends JpaRepository<Candidature, Intege
     Page<Candidature> findBySessionId(Integer sessionId, Pageable pageable);
 
     Page<Candidature> findBySessionIdAndEvaluateurId(Integer sessionId, Integer evaluateurId, Pageable pageable);
+
+    @Modifying
+    @Query("UPDATE Candidature c SET c.evaluateur = null WHERE c.evaluateur.id = :evaluateurId")
+    void detachEvaluateur(@Param("evaluateurId") Integer evaluateurId);
 
     // Navigation
     @Query("SELECT c.id FROM Candidature c WHERE c.session.id = :sessionId AND c.id < :currentId ORDER BY c.id DESC LIMIT 1")
