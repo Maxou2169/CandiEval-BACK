@@ -150,9 +150,17 @@ public class ImportCandidatureServiceImpl implements ImportCandidatureService {
                 String prenom = getCellStringValue(row, colonneIndex.get("prenom"));
                 String email = getCellStringValue(row, colonneIndex.get("email"));
 
-                // Ignorer les lignes vides ou les lignes de total
+                // Ignorer les lignes vides
                 if (identifiant == null || identifiant.isBlank()) continue;
                 if (nom == null || nom.isBlank()) continue;
+
+                // Ignorer les lignes qui ne sont pas des données candidat
+                // (ex: "NOMBRE TOTAL DE DOSSIERS...", textes d'instructions)
+                // Un identifiant EEF valide contient au moins un tiret et fait moins de 30 chars
+                if (!identifiant.contains("-") || identifiant.length() > 30) {
+                    warnings.add("Ligne " + (i + 1) + " ignorée (identifiant invalide) : " + identifiant.substring(0, Math.min(identifiant.length(), 40)));
+                    continue;
+                }
 
                 totalLignes++;
 
@@ -227,19 +235,46 @@ public class ImportCandidatureServiceImpl implements ImportCandidatureService {
 
     /**
      * Cherche la ligne d'en-tête dans le fichier Excel.
-     * On cherche une ligne contenant "Identifiant" et "NOM".
+     * L'en-tête est identifiée quand on trouve au moins 3 colonnes attendues
+     * (identifiant, nom, prenom/email) dans des cellules SÉPARÉES de la même ligne.
+     * Cela évite les faux positifs avec les lignes d'instructions qui contiennent
+     * ces mots dans de longs blocs de texte.
      */
     private int trouverLigneEntete(Sheet sheet) {
-        for (int i = 0; i <= Math.min(sheet.getLastRowNum(), 20); i++) {
+        for (int i = 0; i <= Math.min(sheet.getLastRowNum(), 50); i++) {
             Row row = sheet.getRow(i);
             if (row == null) continue;
+
+            boolean hasIdentifiant = false;
+            boolean hasNom = false;
+            boolean hasPrenomOrEmail = false;
+
             for (int j = 0; j < row.getLastCellNum(); j++) {
                 Cell cell = row.getCell(j);
                 if (cell == null) continue;
-                String val = getCellAsString(cell).toLowerCase();
-                if (val.contains("identifiant")) {
-                    return i;
+                String val = getCellAsString(cell).toLowerCase().trim();
+                // On vérifie que la cellule commence par ou est principalement le mot-clé,
+                // pas juste un long paragraphe qui le contient par hasard.
+                // Tolérance : les en-têtes EEF ont du texte additionnel après le titre
+                String premiereLigne = val.split("\\n")[0].trim();
+
+                if (premiereLigne.contains("identifiant")) {
+                    hasIdentifiant = true;
+                } else if (premiereLigne.equals("nom") || premiereLigne.equals("noms")) {
+                    hasNom = true;
+                } else if (premiereLigne.contains("prénom") || premiereLigne.contains("prenom")
+                        || premiereLigne.equals("prénoms")) {
+                    hasPrenomOrEmail = true;
+                } else if (premiereLigne.contains("courriel") || premiereLigne.contains("email")
+                        || premiereLigne.contains("mail")) {
+                    hasPrenomOrEmail = true;
                 }
+            }
+
+            // L'en-tête doit contenir au minimum identifiant + nom + (prenom ou email)
+            if (hasIdentifiant && hasNom && hasPrenomOrEmail) {
+                log.info("En-tête Excel trouvée à la ligne {}", i);
+                return i;
             }
         }
         return -1;
@@ -247,23 +282,25 @@ public class ImportCandidatureServiceImpl implements ImportCandidatureService {
 
     /**
      * Mappe les colonnes de l'en-tête vers des clés normalisées.
+     * On utilise uniquement la première ligne de chaque cellule pour éviter
+     * les faux positifs avec les longs blocs de texte des fichiers EEF.
      */
     private Map<String, Integer> mapperColonnes(Row headerRow) {
         Map<String, Integer> colonnes = new HashMap<>();
         for (int j = 0; j < headerRow.getLastCellNum(); j++) {
             Cell cell = headerRow.getCell(j);
             if (cell == null) continue;
-            String val = getCellAsString(cell).toLowerCase().trim();
+            String valComplete = getCellAsString(cell).toLowerCase().trim();
+            // Prendre seulement la première ligne pour le mapping
+            String val = valComplete.split("\\n")[0].trim();
 
             if (val.contains("identifiant")) {
                 colonnes.put("identifiant", j);
-            } else if (val.equals("nom") || val.contains("nom")) {
-                if (!colonnes.containsKey("nom")) {
-                    colonnes.put("nom", j);
-                }
-            } else if (val.contains("prénom") || val.contains("prenom")) {
+            } else if (val.equals("nom") || val.equals("noms")) {
+                colonnes.put("nom", j);
+            } else if (val.contains("prénom") || val.contains("prenom") || val.contains("prénoms")) {
                 colonnes.put("prenom", j);
-            } else if (val.contains("courriel") || val.contains("email") || val.contains("mail")) {
+            } else if (val.contains("courriel") || val.contains("email") || val.contains("mail") || val.contains("adresse courriel")) {
                 colonnes.put("email", j);
             } else if (val.contains("decision") || val.contains("décision")) {
                 colonnes.put("decision", j);
@@ -271,6 +308,7 @@ public class ImportCandidatureServiceImpl implements ImportCandidatureService {
                 colonnes.put("observation", j);
             }
         }
+        log.info("Colonnes mappées : {}", colonnes);
         return colonnes;
     }
 
