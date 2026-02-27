@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Set;
 
 @Component
-@Profile({"dev", "test", "local"})
+@Profile({"dev", "test", "local", "h2"})
 @RequiredArgsConstructor
 @Slf4j
 public class DataInitializer implements CommandLineRunner {
