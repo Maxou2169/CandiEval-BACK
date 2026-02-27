@@ -23,6 +23,11 @@ public interface CandidatureRepository extends JpaRepository<Candidature, Intege
     @Query("SELECT COUNT(c) FROM Candidature c WHERE c.session.id = :sessionId AND c.categorie IS NOT NULL")
     long countCategorizedBySessionId(@Param("sessionId") Integer sessionId);
 
+    long countBySessionIdAndEvaluateurIdAndEtat(Integer sessionId, Integer evaluateurId, String etat);
+
+    @Query("SELECT COUNT(c) FROM Candidature c WHERE c.session.id = :sessionId AND c.evaluateur.id = :evaluateurId AND c.categorie IS NOT NULL")
+    long countCategorizedBySessionIdAndEvaluateurId(@Param("sessionId") Integer sessionId, @Param("evaluateurId") Integer evaluateurId);
+
     @Query("SELECT COUNT(c) FROM Candidature c WHERE c.session.id = :sessionId AND c.evaluateur.id = :evaluateurId AND c.etat <> 'EN_ATTENTE'")
     long countTreatedByEvaluateur(@Param("sessionId") Integer sessionId, @Param("evaluateurId") Integer evaluateurId);
 

@@ -56,6 +56,34 @@ public class DashboardServiceImpl implements DashboardService {
     }
 
     @Override
+    public DashboardStatsResponse getDashboardStatsForEvaluateur(Integer sessionId, Integer evaluateurId) {
+        SessionEvaluation session = sessionEvaluationRepository.findById(sessionId)
+                .orElseThrow(() -> new IllegalArgumentException("Session non trouvée: " + sessionId));
+
+        long totalCandidatures = candidatureRepository.countBySessionIdAndEvaluateurId(sessionId, evaluateurId);
+        long evaluatedCount = candidatureRepository.countBySessionIdAndEvaluateurIdAndEtat(sessionId, evaluateurId, "EVALUEE");
+        long categorizedCount = candidatureRepository.countCategorizedBySessionIdAndEvaluateurId(sessionId, evaluateurId);
+        long pendingCount = candidatureRepository.countBySessionIdAndEvaluateurIdAndEtat(sessionId, evaluateurId, "EN_ATTENTE");
+
+        double evaluatedPercentage = totalCandidatures > 0 ? (evaluatedCount * 100.0) / totalCandidatures : 0.0;
+        double categorizedPercentage = totalCandidatures > 0 ? (categorizedCount * 100.0) / totalCandidatures : 0.0;
+        double pendingPercentage = totalCandidatures > 0 ? (pendingCount * 100.0) / totalCandidatures : 0.0;
+
+        return DashboardStatsResponse.builder()
+                .sessionId(sessionId)
+                .sessionNom(session.getNom())
+                .totalCandidatures(totalCandidatures)
+                .evaluatedCount(evaluatedCount)
+                .evaluatedPercentage(Math.round(evaluatedPercentage * 100.0) / 100.0)
+                .categorizedCount(categorizedCount)
+                .categorizedPercentage(Math.round(categorizedPercentage * 100.0) / 100.0)
+                .pendingCount(pendingCount)
+                .pendingPercentage(Math.round(pendingPercentage * 100.0) / 100.0)
+                .evaluateursWorkload(null)
+                .build();
+    }
+
+    @Override
     public List<EvaluateurWorkloadResponse> getEvaluateursWorkload(Integer sessionId) {
         SessionEvaluation session = sessionEvaluationRepository.findById(sessionId)
                 .orElseThrow(() -> new IllegalArgumentException("Session non trouvée: " + sessionId));

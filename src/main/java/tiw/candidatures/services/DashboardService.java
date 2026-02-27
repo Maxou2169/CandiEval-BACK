@@ -9,5 +9,7 @@ public interface DashboardService {
 
     DashboardStatsResponse getDashboardStats(Integer sessionId);
 
+    DashboardStatsResponse getDashboardStatsForEvaluateur(Integer sessionId, Integer evaluateurId);
+
     List<EvaluateurWorkloadResponse> getEvaluateursWorkload(Integer sessionId);
 }

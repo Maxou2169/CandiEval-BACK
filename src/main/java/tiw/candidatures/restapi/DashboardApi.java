@@ -6,14 +6,20 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 import tiw.candidatures.dto.DashboardStatsResponse;
 import tiw.candidatures.dto.EvaluateurWorkloadResponse;
+import tiw.candidatures.models.Utilisateur;
+import tiw.candidatures.repositories.UtilisateurRepository;
 import tiw.candidatures.services.DashboardService;
 
 import java.util.List;
@@ -25,9 +31,10 @@ import java.util.List;
 public class DashboardApi {
 
     private final DashboardService dashboardService;
+    private final UtilisateurRepository utilisateurRepository;
 
     @Operation(summary = "Obtenir les statistiques du dashboard",
-            description = "Retourne les statistiques complètes pour une session d'évaluation")
+            description = "Retourne les statistiques globales pour le responsable, ou les stats personnelles pour l'évaluateur")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Statistiques récupérées avec succès"),
             @ApiResponse(responseCode = "401", description = "Non authentifié"),
@@ -37,9 +44,19 @@ public class DashboardApi {
     @PreAuthorize("hasRole('ROLE_RESPONSABLE') or hasRole('ROLE_EVALUATEUR')")
     @GetMapping("/session/{sessionId}")
     public ResponseEntity<DashboardStatsResponse> getDashboardStats(
-            @Parameter(description = "ID de la session") @PathVariable Integer sessionId) {
-        DashboardStatsResponse stats = dashboardService.getDashboardStats(sessionId);
-        return ResponseEntity.ok(stats);
+            @Parameter(description = "ID de la session") @PathVariable Integer sessionId,
+            @AuthenticationPrincipal UserDetails userDetails) {
+
+        boolean isResponsable = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_RESPONSABLE"));
+
+        if (isResponsable) {
+            return ResponseEntity.ok(dashboardService.getDashboardStats(sessionId));
+        }
+
+        Utilisateur evaluateur = utilisateurRepository.findByEmail(userDetails.getUsername())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilisateur non trouvé"));
+        return ResponseEntity.ok(dashboardService.getDashboardStatsForEvaluateur(sessionId, evaluateur.getId()));
     }
 
     @Operation(summary = "Obtenir la charge de travail des évaluateurs",
