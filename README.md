@@ -8,6 +8,24 @@ Backend de l’application **CandiEval** (projet interne universitaire) : gestio
 
 ---
 
+## Aperçu de l'application
+
+> Interface Angular — [CandiEval-FRONT](https://github.com/Maxou2169/CandiEval-FRONT)
+
+| Connexion | Mes sessions |
+|:---------:|:------------:|
+| ![Login](screenshots/login.png) | ![Sessions](screenshots/sessions.png) |
+
+| Tableau de bord | Liste des candidatures |
+|:--------------:|:---------------------:|
+| ![Dashboard](screenshots/dashboard.png) | ![Candidatures](screenshots/candidatures.png) |
+
+| Import ZIP (Excel + PDFs) |
+|:-------------------------:|
+| ![Import](screenshots/import.png) |
+
+---
+
 ## Stack technique
 
 - **Java 21**
